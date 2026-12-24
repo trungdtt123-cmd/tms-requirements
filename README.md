@@ -38,6 +38,6 @@
 - [Milestones](https://github.com/trungdtt123-cmd/tms-requirements/milestones) — 3 phase.
 - [Ma trận Traceability](docs/Traceability.md)
 - [GitHub Actions](https://github.com/trungdtt123-cmd/tms-requirements/actions) — Setup Requirements và Check Traceability.
-- [TMS — Requirement Tracker](https://github.com/users/trungdtt123-cmd/projects/1/views/1) — Kanban 6 cột, 8 issues; Project hiện ở chế độ Private.
+- [TMS — Requirement Tracker](https://github.com/users/trungdtt123-cmd/projects/1/views/1) — Kanban 6 cột, 8 issues; Project công khai (Public).
 - [Project Workflows](https://github.com/users/trungdtt123-cmd/projects/1/workflows) — Auto-add Use Case và Item closed → Done.
 
