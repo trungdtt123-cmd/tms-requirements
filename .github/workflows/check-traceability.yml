@@ -1,0 +1,52 @@
+name: Check Traceability
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-traceability.yml']
+permissions:
+  contents: read
+  issues: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify UC references to FEAT
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          repo = os.environ["GH_REPO"]
+          pages = json.loads(subprocess.check_output([
+            "gh", "api", "--paginate", "--slurp",
+            f"repos/{repo}/issues?state=all&per_page=100"
+          ], text=True))
+          issues = {i["number"]: i for page in pages for i in page if "pull_request" not in i}
+          errors = []
+          checked = 0
+          for number, issue in issues.items():
+              labels = {label["name"] for label in issue["labels"]}
+              if "use-case" not in labels and not issue["title"].startswith("[UC]"):
+                  continue
+              checked += 1
+              if "use-case" not in labels:
+                  errors.append(f"#{number}: missing use-case label")
+              refs = set(map(int, re.findall(r"#(\d+)\b", issue.get("body") or "")))
+              parents = [issues[n] for n in refs if n in issues and re.search(r"\bFEAT-\d+\b", issues[n]["title"]) and "feature" in {l["name"] for l in issues[n]["labels"]}]
+              if not parents:
+                  errors.append(f"#{number}: missing valid FEAT reference")
+              elif not any(re.search(rf"#{number}\b", p.get("body") or "") for p in parents):
+                  errors.append(f"#{number}: FEAT is missing reciprocal UC task link")
+              else:
+                  print(f"OK #{number} -> " + ", ".join(f"#{p['number']}" for p in parents))
+          print(f"Checked {checked} use case(s); found {len(errors)} gap(s).")
+          for error in errors:
+              print(f"::error::{error}")
+          if errors:
+              raise SystemExit(1)
+          PY
