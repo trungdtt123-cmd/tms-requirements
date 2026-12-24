@@ -1,0 +1,64 @@
+name: Setup Requirements
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/setup-requirements.yml']
+permissions:
+  contents: read
+  issues: write
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Configure labels and milestones
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS='|' read -r name color description; do
+            gh label create "$name" --color "$color" --description "$description" --force --repo "$GH_REPO"
+          done <<'LABELS'
+          feature|0E8A16|FEAT — Tính năng sản phẩm
+          use-case|1D76DB|UC — Ca sử dụng
+          non-functional|F9D0C4|SUPL — Yêu cầu phi chức năng
+          bug|D73A4A|Bug report
+          change-request|B60205|CR — Yêu cầu thay đổi
+          NEED-01|0B2E59|Tự động hóa đăng ký môn
+          NEED-02|0B2E59|Minh bạch thông tin đào tạo
+          NEED-03|0B2E59|Cảnh báo học vụ sớm
+          P0-Critical|B60205|Must-have, blocker
+          P1-High|D93F0B|Must-have, không blocker
+          P2-Medium|FBCA04|Should-have
+          P3-Low|0E8A16|Could-have
+          needs-analysis|5319E7|Cần BA phân tích
+          ready-for-dev|006B75|Sẵn sàng cho dev
+          in-progress|FBCA04|Đang thực hiện
+          blocked|D73A4A|Bị chặn bởi dependency
+          FURPS-F|BFDADC|Functionality
+          FURPS-U|BFDADC|Usability
+          FURPS-R|BFDADC|Reliability
+          FURPS-P|BFDADC|Performance
+          FURPS-S|BFDADC|Supportability
+          LABELS
+          ensure_milestone() {
+            local title="$1" description="$2"
+            local number
+            number=$(gh api --paginate "repos/$GH_REPO/milestones?state=all&per_page=100" --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+            if [[ -z "$number" ]]; then
+              number=$(gh api -X POST "repos/$GH_REPO/milestones" -f "title=$title" -f "description=$description" --jq .number)
+            fi
+            echo "$number"
+          }
+          phase1=$(ensure_milestone "Phase 1 — MVP" "Tháng 1–4: NEED-01; FEAT-01, FEAT-02, FEAT-04; đăng ký môn, xếp thời khóa biểu, đăng nhập.")
+          phase2=$(ensure_milestone "Phase 2 — Enhanced" "Tháng 5–8: NEED-02; FEAT-03; tra cứu CTDT, lịch sử, dashboard.")
+          phase3=$(ensure_milestone "Phase 3 — Advanced" "Tháng 9–12: NEED-03; FEAT-05; cảnh báo học vụ, báo cáo phân tích, AI suggestions.")
+          for need in NEED-01 NEED-02; do
+            if [[ "$need" == NEED-01 ]]; then phase="$phase1"; else phase="$phase2"; fi
+            while read -r number; do
+              [[ -n "$number" ]] && gh api -X PATCH "repos/$GH_REPO/issues/$number" -F "milestone=$phase" --jq '{number,milestone:.milestone.title}'
+            done < <(gh api --paginate "repos/$GH_REPO/issues?state=open&labels=$need&per_page=100" --jq '.[] | select(.pull_request == null) | .number')
+          done
+          gh api "repos/$GH_REPO/milestones?state=all" --jq '.[] | {title,number,open_issues}'
