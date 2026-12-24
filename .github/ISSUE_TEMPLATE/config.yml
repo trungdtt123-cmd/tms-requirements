@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Xem các yêu cầu của TMS
+    url: https://github.com/trungdtt123-cmd/tms-requirements/issues
+    about: Theo dõi các yêu cầu của hệ thống TMS
