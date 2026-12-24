@@ -1,4 +1,3 @@
-
 # TMS - Hệ thống Quản lý Đào tạo (ICTU)
 
 ## Thông tin dự án
@@ -30,3 +29,14 @@
 - FEAT liên kết với các UC.
 - UC liên kết với FEAT cha.
 - SUPL liên kết với yêu cầu liên quan.
+
+## Liên kết thực hành 5.3
+
+- [Issue Templates](https://github.com/trungdtt123-cmd/tms-requirements/tree/main/.github/ISSUE_TEMPLATE)
+- [Danh sách 8 yêu cầu](https://github.com/trungdtt123-cmd/tms-requirements/issues)
+- [Labels](https://github.com/trungdtt123-cmd/tms-requirements/labels) — đủ 21 label theo giáo trình, giữ các label mặc định.
+- [Milestones](https://github.com/trungdtt123-cmd/tms-requirements/milestones) — 3 phase.
+- [Ma trận Traceability](docs/Traceability.md)
+- [GitHub Actions](https://github.com/trungdtt123-cmd/tms-requirements/actions) — Setup Requirements và Check Traceability.
+- [Projects](https://github.com/trungdtt123-cmd/tms-requirements/projects) — nơi liên kết Kanban Board.
+
