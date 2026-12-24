@@ -4,7 +4,7 @@ contact_links:
     url: https://github.com/trungdtt123-cmd/tms-requirements/issues
     about: Theo dõi các yêu cầu của hệ thống TMS
   - name: Xem GitHub Projects
-    url: https://github.com/trungdtt123-cmd/tms-requirements/projects
+    url: https://github.com/users/trungdtt123-cmd/projects/1/views/1
     about: Quản lý vòng đời các yêu cầu của TMS
   - name: Xem Traceability Matrix
     url: https://github.com/trungdtt123-cmd/tms-requirements/blob/main/docs/Traceability.md
